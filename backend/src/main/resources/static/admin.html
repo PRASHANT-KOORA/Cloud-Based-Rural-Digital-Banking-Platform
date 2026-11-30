@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <style>body { font-family: Arial; padding: 20px; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ccc; padding: 8px; } button { background: red; color: white; border: none; padding: 5px; }</style>
+</head>
+<body onload="loadAdminData()">
+    <h2>Admin Panel</h2>
+    <a href="#" onclick="logout()">Logout</a>
+    <table>
+        <tr><th>Account</th><th>Name</th><th>Balance</th><th>Action</th></tr>
+        <tbody id="admin-user-rows"></tbody>
+    </table>
+    <script src="app.js"></script>
+</body>
+</html>

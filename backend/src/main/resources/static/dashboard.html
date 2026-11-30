@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- QR Libraries (Cached in Service Worker) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        .balance-card { background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue)); color: white; padding: 25px 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3); }
+        .balance-card h3 { margin: 0; font-weight: 400; font-size: 1rem; color: var(--light-blue); }
+        .balance-card h1 { margin: 10px 0; font-size: 2.5rem; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn-outline { background: white; color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 25px; border-radius: 16px; text-align: center; width: 85%; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        #qr-container { display: flex; justify-content: center; margin: 15px 0; padding: 10px; background: var(--bg-gray); border-radius: 12px; }
+    </style>
+</head>
+<body onload="initDashboard()">
+    <div class="app-container">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="font-size: 1.2rem;">Hello, <span id="dash-name">User</span></h1>
+            <a href="#" onclick="logout()" style="color: var(--light-blue); text-decoration: none; font-size: 0.9rem;">Logout</a>
+        </div>
+        <div class="content">
+            
+            <div class="balance-card">
+                <h3>Available Balance</h3>
+                <h1>₹<span id="dash-bal">0.00</span></h1>
+                <p style="margin: 0; font-size: 0.85rem;">Account: <strong id="dash-acc">---</strong></p>
+                <p style="margin: 5px 0 0; font-size: 0.85rem;">KYC Status: <span id="dash-kyc" style="color: #6ee7b7; font-weight: bold;">---</span></p>
+            </div>
+
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-grid">
+                <button class="btn btn-primary" onclick="window.location.href='payment.html'">Scan & Pay</button>
+                <button class="btn btn-outline" onclick="openReceiveModal()">Receive</button>
+                <button class="btn btn-outline" onclick="window.location.href='history.html'">History</button>
+                <button class="btn btn-outline" style="border-color:#f59e0b; color:#d97706;" onclick="openVerifyScanner()">Verify Receipt</button>
+            </div>
+
+            <button class="btn" style="background: var(--bg-gray); color: var(--text-dark); margin-top: 15px; border: 1px solid var(--border-color);" onclick="window.location.href='history.html'">View All Transactions</button>
+        </div>
+    </div>
+
+    <!-- Receive Modal -->
+    <div id="receiveModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; color: var(--dark-blue);">Scan to Pay Me</h2>
+            <div id="qr-container"></div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Present this code to the sender to receive funds.</p>
+            <button class="btn btn-primary" onclick="closeReceiveModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Verification Scanner Modal -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; color: var(--dark-blue);">Scan Offline Receipt</h2>
+            <div id="verify-reader" style="margin-bottom: 15px;"></div>
+            <button class="btn btn-outline" onclick="closeVerifyScanner()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

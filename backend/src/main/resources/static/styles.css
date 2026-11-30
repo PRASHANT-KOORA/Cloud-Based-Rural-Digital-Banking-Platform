@@ -1,0 +1,69 @@
+:root {
+    --primary-blue: #0284c7; /* Trust Blue */
+    --dark-blue: #0f172a;    /* Deep Navy */
+    --light-blue: #f0f9ff;   /* Soft Ice Blue */
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --bg-gray: #f8fafc;
+    --white: #ffffff;
+    --border-color: #e2e8f0;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: var(--bg-gray);
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Mobile-first app container */
+.app-container {
+    width: 100%;
+    max-width: 450px;
+    background: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* On PC/Tablets, make it look like a floating phone screen */
+@media (min-width: 451px) {
+    .app-container {
+        min-height: 85vh;
+        border-radius: 16px;
+        margin: 20px 0;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+}
+
+.header {
+    background: var(--primary-blue);
+    color: var(--white);
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.header h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.header p { margin: 5px 0 0; color: var(--light-blue); font-size: 0.9rem; }
+
+.content { padding: 30px 20px; flex-grow: 1; }
+.section-title { font-size: 1.1rem; color: var(--dark-blue); border-bottom: 2px solid var(--light-blue); padding-bottom: 8px; margin: 24px 0 16px 0; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; color: var(--dark-blue); }
+.form-group input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; box-sizing: border-box; transition: 0.2s; }
+.form-group input:focus { outline: none; border-color: var(--primary-blue); box-shadow: 0 0 0 3px var(--light-blue); }
+
+.btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-primary { background: var(--primary-blue); color: var(--white); }
+.btn-primary:hover { background: #0369a1; }
+
+.text-center { text-align: center; }
+.link { color: var(--primary-blue); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }

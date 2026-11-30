@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .top-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { text-decoration: none; font-size: 1.5rem; color: var(--primary-blue); }
+        .text-green { color: #10b981; }
+        .text-dark { color: #1e293b; }
+    </style>
+</head>
+<body onload="loadSmartHistory()">
+    <div class="app-container">
+        <div class="content">
+            <div class="top-nav">
+                <a href="dashboard.html" class="back-btn">←</a>
+                <h2 style="margin: 0; color: var(--dark-blue);">Transaction Feed</h2>
+            </div>
+
+            <div id="history-feed">
+                <p style="text-align: center; color: #64748b;">Loading transactions...</p>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1812 @@
+﻿========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\pom.xml
+========================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.1</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.ruralbanking</groupId>
+	<artifactId>backend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>backend</name>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+    <java.version>17</java.version> <!-- Or 21, whatever you are using -->
+    <lombok.version>1.18.32</lombok.version> <!-- Add this line -->
+</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+          <groupId>org.projectlombok</groupId>
+          <artifactId>lombok</artifactId>
+          <scope>provided</scope>
+        </dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- JJWT API -->
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-api</artifactId>
+    <version>0.12.5</version>
+</dependency>
+<!-- JJWT Impl -->
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-impl</artifactId>
+    <version>0.12.5</version>
+    <scope>runtime</scope>
+</dependency>
+<!-- JJWT Jackson (for JSON mapping) -->
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-jackson</artifactId>
+    <version>0.12.5</version>
+    <scope>runtime</scope>
+</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\BackendApplication.java
+========================================
+package com.ruralbanking.backend;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BackendApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(BackendApplication.class, args);
+    }
+
+   
+    
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\controller\AdminController.java
+========================================
+package com.ruralbanking.backend.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ruralbanking.backend.model.User;
+import com.ruralbanking.backend.repository.UserRepository;
+
+@RestController
+@RequestMapping("/api/admin")
+@CrossOrigin(origins = "*")
+public class AdminController {
+
+    private final UserRepository userRepository;
+
+    public AdminController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<User>> getAllUsers() {
+        List<User> users = userRepository.findAll();
+        users.forEach(u -> u.setPassword(null)); 
+        return ResponseEntity.ok(users);
+    }
+
+    @DeleteMapping("/delete/{accountNumber}")
+    public ResponseEntity<?> deleteUser(@PathVariable String accountNumber) {
+        userRepository.deleteByAccountNumber(accountNumber);
+        return ResponseEntity.ok("User deleted successfully.");
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\controller\AuthController.java
+========================================
+package com.ruralbanking.backend.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ruralbanking.backend.dto.AuthRequest;
+import com.ruralbanking.backend.dto.RegisterRequest;
+import com.ruralbanking.backend.model.User;
+import com.ruralbanking.backend.repository.UserRepository;
+import com.ruralbanking.backend.security.JwtUtil;
+
+@RestController
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
+public class AuthController {
+
+    private final UserRepository userRepository;
+    private final JwtUtil jwtUtil;
+
+    public AuthController(UserRepository userRepository, JwtUtil jwtUtil) {
+        this.userRepository = userRepository;
+        this.jwtUtil = jwtUtil;
+    }
+
+    // Register a new rural banking user with KYC details
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+        if (userRepository.findByAccountNumber(request.accountNumber()).isPresent()) {
+            return ResponseEntity.badRequest().body("Error: Account number already exists!");
+        }
+
+        User user = new User();
+        user.setFullName(request.fullName());
+        user.setAccountNumber(request.accountNumber());
+        user.setPassword(request.password()); // In production, hash this with BCrypt!
+        user.setBalance(request.balance());
+        user.setAadhaarNumber(request.aadhaarNumber());
+        user.setPanNumber(request.panNumber());
+        user.setKycStatus("VERIFIED"); // Auto-verify for our academic simulation
+
+        userRepository.save(user);
+        return ResponseEntity.ok("User registered successfully with verified KYC!");
+    }
+
+    // Log in and receive a secure JWT token
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+        User user = userRepository.findByAccountNumber(request.accountNumber())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getPassword().equals(request.password())) {
+            return ResponseEntity.status(401).body("Invalid password!");
+        }
+
+        // Generate JWT token
+        String token = jwtUtil.generateToken(user.getAccountNumber());
+        return ResponseEntity.ok(token);
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\controller\TransactionController.java
+========================================
+package com.ruralbanking.backend.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ruralbanking.backend.dto.TransactionRequest;
+import com.ruralbanking.backend.model.Transaction;
+import com.ruralbanking.backend.service.TransactionService;
+
+@RestController
+@RequestMapping("/api/transactions")
+@CrossOrigin(origins = "*") // Allows your PWA frontend to communicate with this backend
+public class TransactionController {
+
+    private final TransactionService transactionService;
+
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
+    }
+
+    // The endpoint your PWA Service Worker will hit via Background Sync
+    @PostMapping("/sync")
+    public ResponseEntity<?> syncOfflineTransaction(@RequestBody TransactionRequest request) {
+        try {
+            // Pass the incoming API data directly into our idempotency engine
+            Transaction completedTx = transactionService.processOfflineTransaction(
+                    request.idempotencyKey(),
+                    request.senderAccount(),
+                    request.receiverAccount(),
+                    request.amount(),
+                    request.digitalSignature()
+            );
+            return ResponseEntity.ok(completedTx);
+            
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            // If the idempotency key exists or funds are insufficient, return a 400 error
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("An unexpected error occurred.");
+        }
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\controller\UserController.java
+========================================
+package com.ruralbanking.backend.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ruralbanking.backend.model.Transaction;
+import com.ruralbanking.backend.model.User;
+import com.ruralbanking.backend.repository.TransactionRepository;
+import com.ruralbanking.backend.repository.UserRepository;
+
+@RestController
+@RequestMapping("/api/user")
+@CrossOrigin(origins = "*")
+public class UserController {
+
+    private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
+
+    public UserController(UserRepository userRepository, TransactionRepository transactionRepository) {
+        this.userRepository = userRepository;
+        this.transactionRepository = transactionRepository;
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> getUserProfile(Authentication authentication) {
+        String accountNumber = (String) authentication.getPrincipal();
+        User user = userRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("/history")
+    public ResponseEntity<?> getTransactionHistory(Authentication authentication) {
+        String accountNumber = (String) authentication.getPrincipal();
+        
+        List<Transaction> history = transactionRepository.findBySenderAccountOrReceiverAccount(accountNumber);
+        return ResponseEntity.ok(history);
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\dto\AuthRequest.java
+========================================
+package com.ruralbanking.backend.dto;
+
+public record AuthRequest(
+        String accountNumber,
+        String password
+) {}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\dto\RegisterRequest.java
+========================================
+package com.ruralbanking.backend.dto;
+
+import java.math.BigDecimal;
+
+public record RegisterRequest(
+        String fullName,
+        String accountNumber,
+        String password,
+        BigDecimal balance,
+        String aadhaarNumber,
+        String panNumber
+) {}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\dto\TransactionRequest.java
+========================================
+package com.ruralbanking.backend.dto;
+
+import java.math.BigDecimal;
+
+// A Java Record is a lightweight, immutable class perfect for catching API payloads
+public record TransactionRequest(
+        String idempotencyKey,
+        String senderAccount,
+        String receiverAccount,
+        BigDecimal amount,
+        String digitalSignature
+) {}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\model\Transaction.java
+========================================
+package com.ruralbanking.backend.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Table(name = "transactions")
+@Data
+public class Transaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // THE MAGIC FIELD: Prevents double-spending when 2G networks drop
+    @Column(unique = true, nullable = false)
+    private String idempotencyKey; 
+
+    @Column(nullable = false)
+    private String senderAccount;
+
+    @Column(nullable = false)
+    private String receiverAccount;
+
+    @Column(nullable = false)
+    private BigDecimal amount;
+
+    @Column(nullable = false)
+    private LocalDateTime timestamp;
+
+    @Column(nullable = false)
+    private String status; // e.g., "PENDING", "COMPLETED", "FAILED"
+
+    // Stores the cryptographic handshake from the offline QR code
+    @Column(length = 1000)
+    private String digitalSignature; 
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\model\User.java
+========================================
+package com.ruralbanking.backend.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "users")
+@Data 
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String fullName;
+
+    @Column(unique = true, nullable = false)
+    private String accountNumber;
+
+    @Column(nullable = false)
+    private String password; 
+
+    @Column(nullable = false)
+    private BigDecimal balance; 
+
+    // --- NEW KYC & OFFICIAL DETAILS ---
+    
+    @Column(unique = true, length = 12)
+    private String aadhaarNumber;
+
+    @Column(unique = true, length = 10)
+    private String panNumber;
+
+    // e.g., "PENDING", "VERIFIED", "REJECTED"
+    @Column(nullable = false)
+    private String kycStatus = "PENDING"; 
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\repository\TransactionRepository.java
+========================================
+package com.ruralbanking.backend.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.ruralbanking.backend.model.Transaction;
+
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+    
+    Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
+    
+    @Query("SELECT t FROM Transaction t WHERE t.senderAccount = :accountNumber OR t.receiverAccount = :accountNumber ORDER BY t.id DESC")
+    List<Transaction> findBySenderAccountOrReceiverAccount(@Param("accountNumber") String accountNumber);
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\repository\UserRepository.java
+========================================
+package com.ruralbanking.backend.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.ruralbanking.backend.model.User;
+
+
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByAccountNumber(String accountNumber);
+    
+    @Transactional
+    void deleteByAccountNumber(String accountNumber);
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\security\JwtAuthenticationFilter.java
+========================================
+package com.ruralbanking.backend.security;
+
+import java.io.IOException;
+import java.util.ArrayList;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtUtil jwtUtil;
+
+    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        
+        final String authorizationHeader = request.getHeader("Authorization");
+
+        String accountNumber = null;
+        String jwt = null;
+
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            jwt = authorizationHeader.substring(7);
+            try {
+                accountNumber = jwtUtil.extractAccountNumber(jwt);
+            } catch (Exception e) {
+                // Token is invalid or expired
+            }
+        }
+
+        if (accountNumber != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (jwtUtil.validateToken(jwt, accountNumber)) {
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        accountNumber, null, new ArrayList<>()
+                );
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+        }
+        filterChain.doFilter(request, response);
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\security\JwtUtil.java
+========================================
+package com.ruralbanking.backend.security;
+
+import java.util.Date;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.stereotype.Component;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+
+@Component
+public class JwtUtil {
+
+    // A secure secret key for signing tokens (Must be at least 256 bits)
+    private final String SECRET = "404E635266556A586E3272357538782F413F4428472B4B6250655368566B5970";
+    private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes());
+
+    // Generate token for a user (expires in 10 hours)
+    public String generateToken(String accountNumber) {
+        return Jwts.builder()
+                .subject(accountNumber)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10))
+                .signWith(key)
+                .compact();
+    }
+
+    // Extract account number from token
+    public String extractAccountNumber(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.getSubject();
+    }
+
+    // Validate token
+    public boolean validateToken(String token, String accountNumber) {
+        String extractedUser = extractAccountNumber(token);
+        return (extractedUser.equals(accountNumber) && !isTokenExpired(token));
+    }
+
+    private boolean isTokenExpired(String token) {
+        Date expiration = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getExpiration();
+        return expiration.before(new Date());
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\security\SecurityConfig.java
+========================================
+package com.ruralbanking.backend.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .cors(Customizer.withDefaults())
+            .authorizeHttpRequests(auth -> auth
+                // 1. ALLOW PUBLIC ACCESS to all web pages and scripts
+                .requestMatchers(
+            "/", 
+            "/*.html", 
+            "/*.js", 
+            "/*.css", 
+            "/manifest.json", 
+            "/sw.js", 
+            "/favicon.ico",
+            "/error"
+        ).permitAll()
+                
+                // 2. ALLOW PUBLIC ACCESS to Login and Registration APIs
+                .requestMatchers("/api/auth/**").permitAll()
+                
+                // 3. SECURE EVERYTHING ELSE (Admin, Profile, Sync, etc.)
+                .anyRequest().authenticated()
+            )
+            
+            // 4. Set session management to STATELESS (Required for JWT)
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            
+            // 5. Inject the JWT Filter BEFORE the default Spring Security filter
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\java\com\ruralbanking\backend\service\TransactionService.java
+========================================
+package com.ruralbanking.backend.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.ruralbanking.backend.model.Transaction;
+import com.ruralbanking.backend.model.User;
+import com.ruralbanking.backend.repository.TransactionRepository;
+import com.ruralbanking.backend.repository.UserRepository;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepository transactionRepository;
+    private final UserRepository userRepository;
+
+    // Spring Boot automatically injects the repositories here
+    public TransactionService(TransactionRepository transactionRepository, UserRepository userRepository) {
+        this.transactionRepository = transactionRepository;
+        this.userRepository = userRepository;
+    }
+
+    // @Transactional ensures that if any part fails (like network drop during DB save), 
+    // the entire process rolls back. Money is never lost in transit.
+    @Transactional
+    public Transaction processOfflineTransaction(String idempotencyKey, String senderAcc, String receiverAcc, BigDecimal amount, String signature) {
+        
+        // 1. THE RESEARCH CORE: Idempotency Check
+        // If this key exists, the transaction was already synced. Reject the duplicate.
+        Optional<Transaction> existingTx = transactionRepository.findByIdempotencyKey(idempotencyKey);
+        if (existingTx.isPresent()) {
+            throw new IllegalStateException("Transaction already processed. Idempotency Key: " + idempotencyKey);
+        }
+
+        // 2. Fetch Users
+        User sender = userRepository.findByAccountNumber(senderAcc)
+                .orElseThrow(() -> new IllegalArgumentException("Sender account not found"));
+        User receiver = userRepository.findByAccountNumber(receiverAcc)
+                .orElseThrow(() -> new IllegalArgumentException("Receiver account not found"));
+
+        // 3. Verify Funds (Server-side check in case local shadow balance was manipulated)
+        if (sender.getBalance().compareTo(amount) < 0) {
+            throw new IllegalStateException("Insufficient funds on server");
+        }
+
+        // 4. Update Balances
+        sender.setBalance(sender.getBalance().subtract(amount));
+        receiver.setBalance(receiver.getBalance().add(amount));
+        
+        userRepository.save(sender);
+        userRepository.save(receiver);
+
+        // 5. Save and return the completed transaction
+        Transaction tx = new Transaction();
+        tx.setIdempotencyKey(idempotencyKey);
+        tx.setSenderAccount(senderAcc);
+        tx.setReceiverAccount(receiverAcc);
+        tx.setAmount(amount);
+        tx.setDigitalSignature(signature);
+        tx.setStatus("COMPLETED");
+        tx.setTimestamp(LocalDateTime.now());
+
+        return transactionRepository.save(tx);
+    }
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\application.properties
+========================================
+spring.application.name=backend
+# Server Port
+server.port=8080
+
+# PostgreSQL Database Connection
+spring.datasource.url=jdbc:postgresql://localhost:5432/rural_banking_db
+spring.datasource.username=postgres
+spring.datasource.password=root
+
+# Hibernate properties
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\admin.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <style>body { font-family: Arial; padding: 20px; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ccc; padding: 8px; } button { background: red; color: white; border: none; padding: 5px; }</style>
+</head>
+<body onload="loadAdminData()">
+    <h2>Admin Panel</h2>
+    <a href="#" onclick="logout()">Logout</a>
+    <table>
+        <tr><th>Account</th><th>Name</th><th>Balance</th><th>Action</th></tr>
+        <tbody id="admin-user-rows"></tbody>
+    </table>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\app.js
+========================================
+// --- GLOBAL CONFIGURATION ---
+const API_URL = "/api";
+const authToken = localStorage.getItem("jwt") || "";
+
+// Register Service Worker for true offline PWA execution
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('Service Worker Registered! Scope:', reg.scope))
+            .catch(err => console.error('Service Worker Registration Failed:', err));
+    });
+}
+
+// ==========================================
+// 1. AUTHENTICATION (Login, Register & Admin)
+// ==========================================
+
+async function loginUser() {
+    const accountNumber = document.getElementById("login-acc").value;
+    const password = document.getElementById("login-pass").value;
+
+    try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accountNumber, password })
+        });
+
+        if (!res.ok) return alert("Login Failed. Please check your credentials.");
+
+        const token = await res.text();
+        localStorage.setItem("jwt", token);
+        localStorage.setItem("my_account", accountNumber);
+
+        window.location.href = accountNumber.startsWith("ADMIN") ? "admin.html" : "dashboard.html";
+    } catch (error) {
+        alert("Network Error: Make sure the backend server is running.");
+    }
+}
+
+async function registerUser() {
+    const fullName = document.getElementById("reg-name").value;
+    const accountNumber = document.getElementById("reg-acc").value;
+    const password = document.getElementById("reg-pass").value;
+    const aadhaarNumber = document.getElementById("reg-aadhaar").value;
+    const panNumber = document.getElementById("reg-pan").value;
+    const balance = document.getElementById("reg-bal").value;
+
+    try {
+        const res = await fetch(`${API_URL}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fullName, accountNumber, password, aadhaarNumber, panNumber, balance, role: "USER" })
+        });
+
+        if (!res.ok) return alert("Registration Failed: " + await res.text());
+
+        alert("Account Created Successfully! Please Login.");
+        window.location.href = "index.html";
+    } catch (error) {
+        alert("Network Error: Make sure the backend is running.");
+    }
+}
+
+function logout() {
+    localStorage.removeItem("jwt");
+    localStorage.removeItem("my_account");
+    localStorage.removeItem("my_balance");
+    localStorage.removeItem("offline_queue"); // Wipes any stuck queue on logout
+    window.location.href = "index.html";
+}
+
+async function loadAdminData() {
+    if (!authToken) { window.location.href = "index.html"; return; }
+
+    try {
+        const res = await fetch(`${API_URL}/admin/users`, {
+            headers: { "Authorization": `Bearer ${authToken}` }
+        });
+        if (!res.ok) throw new Error("Unauthorized");
+
+        const users = await res.json();
+        const tbody = document.getElementById("admin-user-rows");
+        tbody.innerHTML = "";
+
+        users.forEach(u => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${u.accountNumber}</td>
+                    <td>${u.fullName}</td>
+                    <td>â‚¹${u.balance}</td>
+                    <td><button onclick="alert('Account ${u.accountNumber} flagged.')">Freeze</button></td>
+                </tr>
+            `;
+        });
+    } catch (err) {
+        console.error("Failed to load admin data:", err);
+    }
+}
+
+// ==========================================
+// 2. DASHBOARD LOGIC
+// ==========================================
+
+async function initDashboard() {
+    if (!authToken) { window.location.href = "index.html"; return; }
+
+    const cachedAcc = localStorage.getItem("my_account");
+    if (cachedAcc) document.getElementById("dash-acc").innerText = cachedAcc;
+
+    try {
+        const res = await fetch(`${API_URL}/user/profile`, {
+            headers: { "Authorization": `Bearer ${authToken}` }
+        });
+        if (!res.ok) throw new Error("Session expired");
+
+        const user = await res.json();
+        document.getElementById("dash-name").innerText = user.fullName.split(" ")[0];
+        document.getElementById("dash-bal").innerText = user.balance;
+        document.getElementById("dash-acc").innerText = user.accountNumber;
+        document.getElementById("dash-kyc").innerText = "Verified";
+
+        localStorage.setItem("my_account", user.accountNumber);
+        localStorage.setItem("my_balance", user.balance);
+    } catch (err) {
+        const cachedBal = localStorage.getItem("my_balance");
+        if (cachedBal) document.getElementById("dash-bal").innerText = cachedBal;
+        document.getElementById("dash-kyc").innerText = "Offline Mode";
+    }
+}
+
+function openReceiveModal() {
+    const accNumber = document.getElementById("dash-acc").innerText;
+    document.getElementById("receiveModal").style.display = "flex";
+
+    const qrContainer = document.getElementById("qr-container");
+    qrContainer.innerHTML = "";
+    new QRCode(qrContainer, {
+        text: `${accNumber}:0`,
+        width: 180, height: 180,
+        colorDark: "#0f172a", colorLight: "#ffffff",
+    });
+}
+
+function closeReceiveModal() {
+    document.getElementById("receiveModal").style.display = "none";
+}
+
+// ==========================================
+// 3. HISTORY LOGIC (WITH AUTO-CLEANUP)
+// ==========================================
+
+async function loadSmartHistory() {
+    if (!authToken) { window.location.href = "index.html"; return; }
+
+    const myAccount = localStorage.getItem("my_account") || "";
+    let history = [];
+
+    try {
+        const histRes = await fetch(`${API_URL}/user/history`, {
+            headers: { "Authorization": `Bearer ${authToken}` }
+        });
+        if (histRes.ok) history = await histRes.json();
+    } catch (e) {
+        console.log("Device offline. Displaying local queue items only.");
+    }
+
+    // --- NEW: CROSS-CHECK AND CLEANUP ---
+    let offlineQueue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+    
+    // Check if any pending items already exist in the confirmed database history
+    let cleanedQueue = offlineQueue.filter(pendingTx => {
+        let isAlreadySaved = history.some(dbTx => dbTx.idempotencyKey === pendingTx.idempotencyKey);
+        return !isAlreadySaved; // Only keep it if it is NOT in the database yet
+    });
+
+    // If duplicates were found, update the phone's memory to permanently delete them
+    if (offlineQueue.length !== cleanedQueue.length) {
+        localStorage.setItem("offline_queue", JSON.stringify(cleanedQueue));
+        offlineQueue = cleanedQueue; 
+    }
+    // ------------------------------------
+
+    const feed = document.getElementById("history-feed");
+    feed.innerHTML = "";
+
+    // Render remaining local offline queue
+    offlineQueue.forEach(tx => {
+        let isReceiver = (tx.receiverAccount === myAccount);
+        let title = isReceiver ? `Receiving from ${tx.senderAccount}` : `Sending to ${tx.receiverAccount}`;
+        let amountPrefix = isReceiver ? "+" : "-";
+        let statusColor = isReceiver ? "#10b981" : "#f59e0b";
+        let bgColor = isReceiver ? "#ecfdf5" : "#fffbeb";
+
+        feed.innerHTML += `
+            <div class="tx-card" style="border-left: 4px solid ${statusColor}; background: ${bgColor}; padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+                <div class="tx-info" style="display: flex; justify-content: space-between;">
+                    <span class="tx-title" style="font-weight: bold;">${title}</span>
+                    <span class="tx-id" style="color: ${statusColor}; font-size: 0.85rem; font-weight: bold;">PENDING (OFFLINE)</span>
+                </div>
+                <div class="tx-amount" style="color: ${isReceiver ? '#10b981' : '#1e293b'}; font-weight: bold; margin-top: 5px;">
+                    ${amountPrefix} â‚¹${tx.amount}
+                </div>
+            </div>
+        `;
+    });
+
+    if (history.length === 0 && offlineQueue.length === 0) {
+        feed.innerHTML = `<p style="text-align: center; color: #64748b;">No transactions recorded.</p>`;
+        return;
+    }
+
+    // Render confirmed database transactions
+    history.forEach(tx => {
+        let isReceived = (tx.receiverAccount === myAccount);
+        let title = isReceived ? `Received from ${tx.senderAccount}` : `Paid to ${tx.receiverAccount}`;
+        let amountPrefix = isReceived ? "+" : "-";
+        let colorClass = isReceived ? "text-green" : "text-dark";
+
+        feed.innerHTML += `
+            <div class="tx-card" style="border: 1px solid #e2e8f0; padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+                <div class="tx-info" style="display: flex; justify-content: space-between;">
+                    <span class="tx-title" style="font-weight: 500;">${title}</span>
+                    <span class="tx-id" style="color: #64748b; font-size: 0.85rem;">${tx.status || 'COMPLETED'} | ID: ${tx.id}</span>
+                </div>
+                <div class="tx-amount ${colorClass}" style="font-weight: bold; margin-top: 5px;">
+                    ${amountPrefix} â‚¹${tx.amount}
+                </div>
+            </div>
+        `;
+    });
+}
+
+// ==========================================
+// 4. PAYMENT ENGINE
+// ==========================================
+
+let html5QrcodeScanner;
+
+function initPaymentPage() {
+    if (!authToken) { window.location.href = "index.html"; return; }
+
+    if (document.getElementById("reader")) {
+        html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+}
+
+function onScanSuccess(decodedText) {
+    if (html5QrcodeScanner) html5QrcodeScanner.clear();
+    const parts = decodedText.split(":");
+    const receiver = parts[0];
+    const amount = parseFloat(parts[1]);
+
+    document.getElementById("tx-receiver").value = receiver;
+    if (amount > 0) document.getElementById("tx-amount").value = amount;
+    alert(`Scanned tag for: ${receiver}`);
+}
+
+function onScanFailure(error) {}
+
+async function processPayment() {
+    const receiverAccount = document.getElementById("tx-receiver").value.trim();
+    const amount = parseFloat(document.getElementById("tx-amount").value);
+
+    if (!receiverAccount || !amount || amount <= 0) {
+        return alert("Please enter a valid receiver account and positive amount.");
+    }
+
+    let senderAccount = localStorage.getItem("my_account");
+    if (!senderAccount && navigator.onLine) {
+        try {
+            const profRes = await fetch(`${API_URL}/user/profile`, { headers: { "Authorization": `Bearer ${authToken}` } });
+            const user = await profRes.json();
+            senderAccount = user.accountNumber;
+            localStorage.setItem("my_account", senderAccount);
+        } catch (e) {}
+    }
+
+    const idempotencyKey = "QR-PWA-" + crypto.randomUUID();
+    const digitalSignature = "sig-" + Math.random().toString(36).substring(2);
+
+    const payload = { idempotencyKey, senderAccount: senderAccount || "UNKNOWN", receiverAccount, amount, digitalSignature };
+
+    // OFFLINE MODE
+    if (!navigator.onLine) {
+        let queue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+        queue.push(payload);
+        localStorage.setItem("offline_queue", JSON.stringify(queue));
+        showReceiptModal(payload);
+        return;
+    }
+
+    // ONLINE MODE
+    try {
+        const res = await fetch(`${API_URL}/transactions/sync`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${authToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        showSuccessModal(amount, `Sent to ${receiverAccount}`);
+    } catch (err) {
+        let queue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+        queue.push(payload);
+        localStorage.setItem("offline_queue", JSON.stringify(queue));
+        showReceiptModal(payload);
+    }
+}
+
+function showSuccessModal(amount, message) {
+    document.getElementById("success-msg").innerText = message;
+    document.getElementById("successModal").style.display = "flex";
+    setTimeout(() => { window.location.href = "history.html"; }, 2000);
+}
+
+// ==========================================
+// 5. P2P OFFLINE HANDSHAKE & VERIFICATION
+// ==========================================
+
+function showReceiptModal(payload) {
+    document.getElementById("receiptModal").style.display = "flex";
+    const qrContainer = document.getElementById("receipt-qr-container");
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer, {
+        text: JSON.stringify(payload), width: 180, height: 180,
+        colorDark: "#0f172a", colorLight: "#ffffff",
+    });
+}
+
+function closeReceiptModal() {
+    document.getElementById("receiptModal").style.display = "none";
+    window.location.href = "history.html";
+}
+
+let verifyScanner;
+
+function openVerifyScanner() {
+    document.getElementById("verifyModal").style.display = "flex";
+    verifyScanner = new Html5QrcodeScanner("verify-reader", { fps: 10, qrbox: 250 });
+    verifyScanner.render(onVerifySuccess, () => {});
+}
+
+function onVerifySuccess(decodedText) {
+    if (verifyScanner) verifyScanner.clear();
+    closeVerifyScanner();
+
+    try {
+        const txData = JSON.parse(decodedText);
+        let queue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+
+        if (!queue.find(tx => tx.idempotencyKey === txData.idempotencyKey)) {
+            queue.push(txData);
+            localStorage.setItem("offline_queue", JSON.stringify(queue));
+            alert(`Receipt verified! Incoming payment of â‚¹${txData.amount} from ${txData.senderAccount} recorded.`);
+            window.location.href = "history.html";
+        } else {
+            alert("This receipt was already scanned and queued.");
+        }
+    } catch (e) {
+        alert("Invalid receipt QR format.");
+    }
+}
+
+function closeVerifyScanner() {
+    if (verifyScanner) verifyScanner.clear();
+    document.getElementById("verifyModal").style.display = "none";
+}
+
+// ==========================================
+// 6. BACKGROUND AUTO-SYNC LISTENER (LOCKED)
+// ==========================================
+
+let isSyncing = false; // Mutex lock prevents double-sending on mobile
+
+async function processOfflineQueue() {
+    if (!navigator.onLine || isSyncing) return; 
+    isSyncing = true; 
+
+    try {
+        let queue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+        if (queue.length === 0) return;
+
+        let successfulSyncs = [];
+
+        for (let i = 0; i < queue.length; i++) {
+            try {
+                const res = await fetch(`${API_URL}/transactions/sync`, {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${authToken}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(queue[i])
+                });
+
+                // Clear from queue if server processes it (200) OR if it was already saved (500 Duplicate)
+                if (res.ok || res.status === 500) {
+                    successfulSyncs.push(queue[i].idempotencyKey);
+                }
+            } catch (err) {
+                console.error("Sync failed:", err);
+            }
+        }
+
+        if (successfulSyncs.length > 0) {
+            let freshQueue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
+            let remainingQueue = freshQueue.filter(tx => !successfulSyncs.includes(tx.idempotencyKey));
+            
+            localStorage.setItem("offline_queue", JSON.stringify(remainingQueue));
+            
+            if (window.location.pathname.includes("history.html")) {
+                loadSmartHistory();
+            }
+        }
+    } finally {
+        isSyncing = false;
+    }
+}
+
+window.addEventListener('online', processOfflineQueue);
+window.addEventListener('load', processOfflineQueue);
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\dashboard.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- QR Libraries (Cached in Service Worker) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        .balance-card { background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue)); color: white; padding: 25px 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3); }
+        .balance-card h3 { margin: 0; font-weight: 400; font-size: 1rem; color: var(--light-blue); }
+        .balance-card h1 { margin: 10px 0; font-size: 2.5rem; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn-outline { background: white; color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 25px; border-radius: 16px; text-align: center; width: 85%; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        #qr-container { display: flex; justify-content: center; margin: 15px 0; padding: 10px; background: var(--bg-gray); border-radius: 12px; }
+    </style>
+</head>
+<body onload="initDashboard()">
+    <div class="app-container">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="font-size: 1.2rem;">Hello, <span id="dash-name">User</span></h1>
+            <a href="#" onclick="logout()" style="color: var(--light-blue); text-decoration: none; font-size: 0.9rem;">Logout</a>
+        </div>
+        <div class="content">
+            
+            <div class="balance-card">
+                <h3>Available Balance</h3>
+                <h1>â‚¹<span id="dash-bal">0.00</span></h1>
+                <p style="margin: 0; font-size: 0.85rem;">Account: <strong id="dash-acc">---</strong></p>
+                <p style="margin: 5px 0 0; font-size: 0.85rem;">KYC Status: <span id="dash-kyc" style="color: #6ee7b7; font-weight: bold;">---</span></p>
+            </div>
+
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-grid">
+                <button class="btn btn-primary" onclick="window.location.href='payment.html'">Scan & Pay</button>
+                <button class="btn btn-outline" onclick="openReceiveModal()">Receive</button>
+                <button class="btn btn-outline" onclick="window.location.href='history.html'">History</button>
+                <button class="btn btn-outline" style="border-color:#f59e0b; color:#d97706;" onclick="openVerifyScanner()">Verify Receipt</button>
+            </div>
+
+            <button class="btn" style="background: var(--bg-gray); color: var(--text-dark); margin-top: 15px; border: 1px solid var(--border-color);" onclick="window.location.href='history.html'">View All Transactions</button>
+        </div>
+    </div>
+
+    <!-- Receive Modal -->
+    <div id="receiveModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; color: var(--dark-blue);">Scan to Pay Me</h2>
+            <div id="qr-container"></div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Present this code to the sender to receive funds.</p>
+            <button class="btn btn-primary" onclick="closeReceiveModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Verification Scanner Modal -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; color: var(--dark-blue);">Scan Offline Receipt</h2>
+            <div id="verify-reader" style="margin-bottom: 15px;"></div>
+            <button class="btn btn-outline" onclick="closeVerifyScanner()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\history.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .top-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { text-decoration: none; font-size: 1.5rem; color: var(--primary-blue); }
+        .text-green { color: #10b981; }
+        .text-dark { color: #1e293b; }
+    </style>
+</head>
+<body onload="loadSmartHistory()">
+    <div class="app-container">
+        <div class="content">
+            <div class="top-nav">
+                <a href="dashboard.html" class="back-btn">â†</a>
+                <h2 style="margin: 0; color: var(--dark-blue);">Transaction Feed</h2>
+            </div>
+
+            <div id="history-feed">
+                <p style="text-align: center; color: #64748b;">Loading transactions...</p>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\index.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Banking - Login</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Rural Digital Bank</h1>
+            <p>Secure & Offline-Ready</p>
+        </div>
+        <div class="content">
+            <h2 class="text-center" style="margin-top: 0; margin-bottom: 24px;">Welcome Back</h2>
+            
+            <div class="form-group">
+                <label for="login-acc">Account Number</label>
+                <input type="text" id="login-acc" placeholder="e.g. ACC1001" value="ACC1001" required>
+            </div>
+            <div class="form-group">
+                <label for="login-pass">Password</label>
+                <input type="password" id="login-pass" placeholder="Enter your password" value="password123" required>
+            </div>
+            
+            <button class="btn btn-primary" onclick="loginUser()" style="margin-top: 10px;">Secure Login</button>
+            
+            <p class="text-center" style="margin-top: 24px; color: var(--text-muted);">
+                Don't have an account? <a href="signup.html" class="link">Sign Up (KYC)</a>
+            </p>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\manifest.json
+========================================
+{
+  "name": "Rural Digital Bank",
+  "short_name": "RuralBank",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\payment.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Payment - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- QR Libraries (Cached in Service Worker) -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .top-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { text-decoration: none; font-size: 1.5rem; color: var(--primary-blue); }
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; border: 2px solid var(--border-color); margin-bottom: 20px; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 30px 20px; border-radius: 16px; text-align: center; width: 85%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .check-circle { width: 70px; height: 70px; background: #10b981; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; }
+        .check-circle::after { content: 'âœ”'; color: white; font-size: 36px; }
+    </style>
+</head>
+<body onload="initPaymentPage()">
+    <div class="app-container">
+        <div class="content">
+            <div class="top-nav">
+                <a href="dashboard.html" class="back-btn">â†</a>
+                <h2 style="margin: 0; color: var(--dark-blue);">Scan & Pay</h2>
+            </div>
+            
+            <div id="reader"></div>
+            
+            <h2 class="section-title text-center">Or Enter Manually</h2>
+            
+            <div class="form-group">
+                <label for="tx-receiver">Receiver Account Number</label>
+                <input type="text" id="tx-receiver" placeholder="e.g. ACC1002">
+            </div>
+            <div class="form-group">
+                <label for="tx-amount">Amount (â‚¹)</label>
+                <input type="number" id="tx-amount" placeholder="0.00" min="1">
+            </div>
+            
+            <button class="btn btn-primary" onclick="processPayment()" style="margin-top: 10px;">Send Payment</button>
+        </div>
+    </div>
+
+    <!-- Online Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="check-circle"></div>
+            <h2 style="color: var(--dark-blue); margin: 0 0 10px 0;">Payment Successful</h2>
+            <p id="success-msg" style="color: var(--text-muted); margin: 0;">Transferred securely.</p>
+        </div>
+    </div>
+
+    <!-- Offline Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--dark-blue); margin: 0 0 10px 0;">Offline Receipt</h2>
+            <div id="receipt-qr-container" style="display:flex; justify-content:center; margin-bottom:15px; padding:10px; background:var(--bg-gray); border-radius: 8px;"></div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Present this QR to the receiver to complete verification.</p>
+            <button class="btn btn-primary" onclick="closeReceiptModal()">Done</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\scanner.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Banking - Offline QR Scanner</title>
+    <link rel="manifest" href="manifest.json">
+    <!-- Include Offline QR Scanner Library CDN -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8fafc; padding: 20px; color: #1e293b; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #reader { width: 100%; border-radius: 6px; overflow: hidden; }
+        button { width: 100%; padding: 10px; margin-top: 15px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; background: #475569; color: white; }
+    </style>
+</head>
+<body onload="startScanner()">
+
+<div class="container">
+    <h2>Scan Offline QR Code</h2>
+    <div id="reader"></div>
+    <p id="scan-result" style="font-weight: bold; color: #0284c7; text-align: center; margin-top: 10px;"></p>
+    <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+</div>
+
+<script src="app.js"></script>
+<script>
+    function startScanner() {
+        const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        scanner.render((decodedText) => {
+            scanner.clear();
+            document.getElementById("scan-result").innerText = "Scanned: " + decodedText;
+            processScannedData(decodedText);
+        }, (error) => {
+            // Scanning loop errors can be ignored
+        });
+    }
+</script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\signup.html
+========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Banking - Sign Up</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Create Account</h1>
+            <p>Join Rural Digital Bank</p>
+        </div>
+        <div class="content">
+            <h2 class="section-title" style="margin-top: 0;">Basic Details</h2>
+            <div class="form-group">
+                <label for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label for="reg-acc">Choose Account Number</label>
+                <input type="text" id="reg-acc" placeholder="e.g. ACC2005">
+            </div>
+            <div class="form-group">
+                <label for="reg-pass">Create Password</label>
+                <input type="password" id="reg-pass" placeholder="Strong password">
+            </div>
+
+            <h2 class="section-title">KYC Verification</h2>
+            <div class="form-group">
+                <label for="reg-aadhaar">Aadhaar Number</label>
+                <input type="text" id="reg-aadhaar" placeholder="12-digit number" maxlength="12">
+            </div>
+            <div class="form-group">
+                <label for="reg-pan">PAN Number</label>
+                <input type="text" id="reg-pan" placeholder="10-character PAN" maxlength="10">
+            </div>
+            
+            <!-- Hidden default balance so users don't have to type it -->
+            <input type="hidden" id="reg-bal" value="5000">
+
+            <button class="btn btn-primary" onclick="registerUser()" style="margin-top: 20px;">Submit KYC & Register</button>
+            
+            <p class="text-center" style="margin-top: 20px; color: var(--text-muted);">
+                Already have an account? <a href="index.html" class="link">Login Here</a>
+            </p>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\styles.css
+========================================
+:root {
+    --primary-blue: #0284c7; /* Trust Blue */
+    --dark-blue: #0f172a;    /* Deep Navy */
+    --light-blue: #f0f9ff;   /* Soft Ice Blue */
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --bg-gray: #f8fafc;
+    --white: #ffffff;
+    --border-color: #e2e8f0;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: var(--bg-gray);
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Mobile-first app container */
+.app-container {
+    width: 100%;
+    max-width: 450px;
+    background: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* On PC/Tablets, make it look like a floating phone screen */
+@media (min-width: 451px) {
+    .app-container {
+        min-height: 85vh;
+        border-radius: 16px;
+        margin: 20px 0;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+}
+
+.header {
+    background: var(--primary-blue);
+    color: var(--white);
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.header h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.header p { margin: 5px 0 0; color: var(--light-blue); font-size: 0.9rem; }
+
+.content { padding: 30px 20px; flex-grow: 1; }
+.section-title { font-size: 1.1rem; color: var(--dark-blue); border-bottom: 2px solid var(--light-blue); padding-bottom: 8px; margin: 24px 0 16px 0; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; color: var(--dark-blue); }
+.form-group input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; box-sizing: border-box; transition: 0.2s; }
+.form-group input:focus { outline: none; border-color: var(--primary-blue); box-shadow: 0 0 0 3px var(--light-blue); }
+
+.btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-primary { background: var(--primary-blue); color: var(--white); }
+.btn-primary:hover { background: #0369a1; }
+
+.text-center { text-align: center; }
+.link { color: var(--primary-blue); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\main\resources\static\sw.js
+========================================
+// const CACHE_NAME = "rural-banking-pwa-v2";
+// const ASSETS = [
+//     "./index.html",
+//     "./dashboard.html",
+//     "./scanner.html",
+//     "./app.js",
+//     "https://unpkg.com/html5-qrcode" // Caches the QR scanner library for offline use
+// ];
+
+// self.addEventListener("install", (event) => {
+//     event.waitUntil(
+//         caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+//     );
+// });
+
+// self.addEventListener("fetch", (event) => {
+//     event.respondWith(
+//         caches.match(event.request).then((response) => response || fetch(event.request))
+//     );
+// });
+
+const CACHE_NAME = "rural-bank-v2";
+
+const ASSETS_TO_CACHE = [
+    "/",
+    "/index.html",
+    "/signup.html",
+    "/dashboard.html",
+    "/payment.html",
+    "/history.html",
+    "/admin.html",
+    "/styles.css",
+    "/app.js",
+    "/manifest.json",
+    "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
+    "https://unpkg.com/html5-qrcode"
+];
+
+// Install Event: Download assets into offline cache
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => {
+            console.log("Caching all application assets and CDN libraries...");
+            return cache.addAll(ASSETS_TO_CACHE);
+        })
+    );
+    self.skipWaiting();
+});
+
+// Activate Event: Cleanup stale caches
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) => {
+            return Promise.all(
+                keys.map((key) => {
+                    if (key !== CACHE_NAME) {
+                        return caches.delete(key);
+                    }
+                })
+            );
+        })
+    );
+    self.clients.claim();
+});
+
+// Fetch Event: Serve cached files when offline, bypass API calls
+self.addEventListener("fetch", (event) => {
+    if (event.request.url.includes("/api/")) {
+        return; // Let API network requests pass through to the fetch handler in app.js
+    }
+
+    event.respondWith(
+        caches.match(event.request).then((cachedResponse) => {
+            return cachedResponse || fetch(event.request);
+        }).catch(() => {
+            return caches.match("/index.html");
+        })
+    );
+});
+
+
+========================================
+FILE: D:\prashanth\SpringbootProjects\Rural_Digital\Cloud-Based-Rural-Digital-Banking-Platform\backend\src\test\java\com\ruralbanking\backend\BackendApplicationTests.java
+========================================
+package com.ruralbanking.backend;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class BackendApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+

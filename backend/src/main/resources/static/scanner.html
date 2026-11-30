@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Banking - Offline QR Scanner</title>
+    <link rel="manifest" href="manifest.json">
+    <!-- Include Offline QR Scanner Library CDN -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8fafc; padding: 20px; color: #1e293b; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #reader { width: 100%; border-radius: 6px; overflow: hidden; }
+        button { width: 100%; padding: 10px; margin-top: 15px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; background: #475569; color: white; }
+    </style>
+</head>
+<body onload="startScanner()">
+
+<div class="container">
+    <h2>Scan Offline QR Code</h2>
+    <div id="reader"></div>
+    <p id="scan-result" style="font-weight: bold; color: #0284c7; text-align: center; margin-top: 10px;"></p>
+    <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+</div>
+
+<script src="app.js"></script>
+<script>
+    function startScanner() {
+        const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        scanner.render((decodedText) => {
+            scanner.clear();
+            document.getElementById("scan-result").innerText = "Scanned: " + decodedText;
+            processScannedData(decodedText);
+        }, (error) => {
+            // Scanning loop errors can be ignored
+        });
+    }
+</script>
+</body>
+</html>

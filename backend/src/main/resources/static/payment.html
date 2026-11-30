@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Payment - Rural Bank</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <!-- QR Libraries (Cached in Service Worker) -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .top-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { text-decoration: none; font-size: 1.5rem; color: var(--primary-blue); }
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; border: 2px solid var(--border-color); margin-bottom: 20px; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 30px 20px; border-radius: 16px; text-align: center; width: 85%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .check-circle { width: 70px; height: 70px; background: #10b981; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; }
+        .check-circle::after { content: '✔'; color: white; font-size: 36px; }
+    </style>
+</head>
+<body onload="initPaymentPage()">
+    <div class="app-container">
+        <div class="content">
+            <div class="top-nav">
+                <a href="dashboard.html" class="back-btn">←</a>
+                <h2 style="margin: 0; color: var(--dark-blue);">Scan & Pay</h2>
+            </div>
+            
+            <div id="reader"></div>
+            
+            <h2 class="section-title text-center">Or Enter Manually</h2>
+            
+            <div class="form-group">
+                <label for="tx-receiver">Receiver Account Number</label>
+                <input type="text" id="tx-receiver" placeholder="e.g. ACC1002">
+            </div>
+            <div class="form-group">
+                <label for="tx-amount">Amount (₹)</label>
+                <input type="number" id="tx-amount" placeholder="0.00" min="1">
+            </div>
+            
+            <button class="btn btn-primary" onclick="processPayment()" style="margin-top: 10px;">Send Payment</button>
+        </div>
+    </div>
+
+    <!-- Online Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="check-circle"></div>
+            <h2 style="color: var(--dark-blue); margin: 0 0 10px 0;">Payment Successful</h2>
+            <p id="success-msg" style="color: var(--text-muted); margin: 0;">Transferred securely.</p>
+        </div>
+    </div>
+
+    <!-- Offline Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--dark-blue); margin: 0 0 10px 0;">Offline Receipt</h2>
+            <div id="receipt-qr-container" style="display:flex; justify-content:center; margin-bottom:15px; padding:10px; background:var(--bg-gray); border-radius: 8px;"></div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Present this QR to the receiver to complete verification.</p>
+            <button class="btn btn-primary" onclick="closeReceiptModal()">Done</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

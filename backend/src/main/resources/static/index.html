@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Banking - Login</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Rural Digital Bank</h1>
+            <p>Secure & Offline-Ready</p>
+        </div>
+        <div class="content">
+            <h2 class="text-center" style="margin-top: 0; margin-bottom: 24px;">Welcome Back</h2>
+            
+            <div class="form-group">
+                <label for="login-acc">Account Number</label>
+                <input type="text" id="login-acc" placeholder="e.g. ACC1001" value="ACC1001" required>
+            </div>
+            <div class="form-group">
+                <label for="login-pass">Password</label>
+                <input type="password" id="login-pass" placeholder="Enter your password" value="password123" required>
+            </div>
+            
+            <button class="btn btn-primary" onclick="loginUser()" style="margin-top: 10px;">Secure Login</button>
+            
+            <p class="text-center" style="margin-top: 24px; color: var(--text-muted);">
+                Don't have an account? <a href="signup.html" class="link">Sign Up (KYC)</a>
+            </p>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
