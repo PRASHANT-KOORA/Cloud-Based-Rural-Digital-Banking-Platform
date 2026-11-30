@@ -18,62 +18,74 @@
 //         caches.match(event.request).then((response) => response || fetch(event.request))
 //     );
 // });
+const CACHE_NAME = 'rural-bank-v2';
 
-const CACHE_NAME = "rural-bank-v2";
-
-const ASSETS_TO_CACHE = [
-    "/",
-    "/index.html",
-    "/signup.html",
-    "/dashboard.html",
-    "/payment.html",
-    "/history.html",
-    "/admin.html",
-    "/styles.css",
-    "/app.js",
-    "/manifest.json",
-    "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
-    "https://unpkg.com/html5-qrcode"
+const STATIC_ASSETS = [
+  '/',
+  '/index.html',
+  '/signup.html',
+  '/dashboard.html',
+  '/payment.html',
+  '/scanner.html',
+  '/history.html',
+  '/admin.html',
+  '/styles.css',
+  '/app.js',
+  '/manifest.json'
 ];
 
-// Install Event: Download assets into offline cache
-self.addEventListener("install", (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            console.log("Caching all application assets and CDN libraries...");
-            return cache.addAll(ASSETS_TO_CACHE);
-        })
-    );
-    self.skipWaiting();
+// Install: pre-cache all core pages and scripts
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)))
+    )
+  );
+  self.skipWaiting();
 });
 
-// Activate Event: Cleanup stale caches
-self.addEventListener("activate", (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys.map((key) => {
-                    if (key !== CACHE_NAME) {
-                        return caches.delete(key);
-                    }
-                })
-            );
-        })
-    );
-    self.clients.claim();
+// Activate: remove old cache versions so updated app.js loads immediately
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((oldKey) => caches.delete(oldKey))
+      )
+    )
+  );
+  self.clients.claim();
 });
 
-// Fetch Event: Serve cached files when offline, bypass API calls
-self.addEventListener("fetch", (event) => {
-    if (event.request.url.includes("/api/")) {
-        return; // Let API network requests pass through to the fetch handler in app.js
-    }
+// Fetch: bypass cache for /api/ calls; serve cached assets + runtime-cache CDN libraries
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
 
-    event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            return cachedResponse || fetch(event.request);
-        }).catch(() => {
-            return caches.match("/index.html");
+  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      return fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+          }
+          return networkResponse;
         })
-    );
+        .catch(() => {
+          if (request.mode === 'navigate') {
+            return caches.match('/index.html');
+          }
+        });
+    })
+  );
 });

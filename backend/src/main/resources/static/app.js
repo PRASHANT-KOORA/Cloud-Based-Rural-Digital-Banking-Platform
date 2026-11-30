@@ -11,13 +11,36 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// Local cryptographic hash helper for device-bound offline authentication
+async function hashOfflineCreds(accountNumber, password) {
+    const raw = `${accountNumber.trim()}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(raw);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+    }
+    // Fallback hash if accessed over non-HTTPS local IP
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+    }
+    return String(hash);
+}
+
 // ==========================================
 // 1. AUTHENTICATION (Login, Register & Admin)
 // ==========================================
 
 async function loginUser() {
-    const accountNumber = document.getElementById("login-acc").value;
+    const accountNumber = document.getElementById("login-acc").value.trim();
     const password = document.getElementById("login-pass").value;
+
+    if (!accountNumber || !password) {
+        return alert("Please enter both Account Number and Password.");
+    }
 
     try {
         const res = await fetch(`${API_URL}/auth/login`, {
@@ -26,15 +49,42 @@ async function loginUser() {
             body: JSON.stringify({ accountNumber, password })
         });
 
-        if (!res.ok) return alert("Login Failed. Please check your credentials.");
+        if (res.status === 401 || res.status === 403) {
+            return alert("Login Failed. Please check your credentials.");
+        }
+        if (!res.ok) {
+            throw new Error("Server unreachable");
+        }
 
         const token = await res.text();
         localStorage.setItem("jwt", token);
         localStorage.setItem("my_account", accountNumber);
 
+        // Bind account credentials to this device's offline vault
+        const credHash = await hashOfflineCreds(accountNumber, password);
+        const vault = JSON.parse(localStorage.getItem("offline_vault") || "{}");
+        vault[accountNumber] = { credHash, token, accountNumber };
+        localStorage.setItem("offline_vault", JSON.stringify(vault));
+
         window.location.href = accountNumber.startsWith("ADMIN") ? "admin.html" : "dashboard.html";
     } catch (error) {
-        alert("Network Error: Make sure the backend server is running.");
+        // Offline Fallback: verify against locally bound credential vault
+        const vault = JSON.parse(localStorage.getItem("offline_vault") || "{}");
+        const savedAccount = vault[accountNumber];
+
+        if (savedAccount) {
+            const enteredHash = await hashOfflineCreds(accountNumber, password);
+            if (savedAccount.credHash === enteredHash) {
+                localStorage.setItem("jwt", savedAccount.token);
+                localStorage.setItem("my_account", savedAccount.accountNumber);
+                window.location.href = accountNumber.startsWith("ADMIN") ? "admin.html" : "dashboard.html";
+                return;
+            } else {
+                return alert("Offline Login Failed: Incorrect password for cached account.");
+            }
+        }
+
+        alert("Offline login unavailable: Connect to the internet once to register this account on this device.");
     }
 }
 
@@ -66,7 +116,7 @@ function logout() {
     localStorage.removeItem("jwt");
     localStorage.removeItem("my_account");
     localStorage.removeItem("my_balance");
-    localStorage.removeItem("offline_queue"); // Wipes any stuck queue on logout
+    // Preserve offline_vault and cached_profile_* so user can log back in offline
     window.location.href = "index.html";
 }
 
@@ -122,9 +172,23 @@ async function initDashboard() {
 
         localStorage.setItem("my_account", user.accountNumber);
         localStorage.setItem("my_balance", user.balance);
+        localStorage.setItem(`cached_profile_${user.accountNumber}`, JSON.stringify({
+            fullName: user.fullName,
+            balance: user.balance,
+            accountNumber: user.accountNumber
+        }));
     } catch (err) {
-        const cachedBal = localStorage.getItem("my_balance");
-        if (cachedBal) document.getElementById("dash-bal").innerText = cachedBal;
+        const acc = localStorage.getItem("my_account");
+        const cachedProfile = acc ? JSON.parse(localStorage.getItem(`cached_profile_${acc}`) || "null") : null;
+
+        if (cachedProfile) {
+            document.getElementById("dash-name").innerText = cachedProfile.fullName.split(" ")[0];
+            document.getElementById("dash-bal").innerText = cachedProfile.balance;
+            document.getElementById("dash-acc").innerText = cachedProfile.accountNumber;
+        } else {
+            const cachedBal = localStorage.getItem("my_balance");
+            if (cachedBal) document.getElementById("dash-bal").innerText = cachedBal;
+        }
         document.getElementById("dash-kyc").innerText = "Offline Mode";
     }
 }
@@ -165,21 +229,18 @@ async function loadSmartHistory() {
         console.log("Device offline. Displaying local queue items only.");
     }
 
-    // --- NEW: CROSS-CHECK AND CLEANUP ---
+    // --- CROSS-CHECK AND CLEANUP ---
     let offlineQueue = JSON.parse(localStorage.getItem("offline_queue") || "[]");
     
-    // Check if any pending items already exist in the confirmed database history
     let cleanedQueue = offlineQueue.filter(pendingTx => {
         let isAlreadySaved = history.some(dbTx => dbTx.idempotencyKey === pendingTx.idempotencyKey);
-        return !isAlreadySaved; // Only keep it if it is NOT in the database yet
+        return !isAlreadySaved;
     });
 
-    // If duplicates were found, update the phone's memory to permanently delete them
     if (offlineQueue.length !== cleanedQueue.length) {
         localStorage.setItem("offline_queue", JSON.stringify(cleanedQueue));
         offlineQueue = cleanedQueue; 
     }
-    // ------------------------------------
 
     const feed = document.getElementById("history-feed");
     feed.innerHTML = "";
@@ -410,6 +471,9 @@ async function processOfflineQueue() {
             
             if (window.location.pathname.includes("history.html")) {
                 loadSmartHistory();
+            }
+            if (window.location.pathname.includes("dashboard.html")) {
+                initDashboard();
             }
         }
     } finally {
