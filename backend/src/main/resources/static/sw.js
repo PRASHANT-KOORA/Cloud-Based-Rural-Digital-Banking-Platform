@@ -1,23 +1,3 @@
-// const CACHE_NAME = "rural-banking-pwa-v2";
-// const ASSETS = [
-//     "./index.html",
-//     "./dashboard.html",
-//     "./scanner.html",
-//     "./app.js",
-//     "https://unpkg.com/html5-qrcode" // Caches the QR scanner library for offline use
-// ];
-
-// self.addEventListener("install", (event) => {
-//     event.waitUntil(
-//         caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-//     );
-// });
-
-// self.addEventListener("fetch", (event) => {
-//     event.respondWith(
-//         caches.match(event.request).then((response) => response || fetch(event.request))
-//     );
-// });
 const CACHE_NAME = 'rural-bank-v2';
 
 const STATIC_ASSETS = [
@@ -34,7 +14,6 @@ const STATIC_ASSETS = [
   '/manifest.json'
 ];
 
-// Install: pre-cache all core pages and scripts
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
@@ -44,7 +23,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate: remove old cache versions so updated app.js loads immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -58,7 +36,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: bypass cache for /api/ calls; serve cached assets + runtime-cache CDN libraries
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
